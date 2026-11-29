@@ -10,7 +10,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(.headline)
             .foregroundStyle(DS.Palette.onAccent)
             .frame(maxWidth: .infinity, minHeight: DS.Size.primaryButton)
-            .background(DS.Palette.accent.opacity(isEnabled ? 1 : 0.4), in: .rect(cornerRadius: DS.Radius.control + 2))
+            .background(DS.Palette.accent.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: DS.Radius.control + 2, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .animation(DS.Motion.quick, value: configuration.isPressed)
@@ -26,7 +26,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(.headline)
             .foregroundStyle(.primary)
             .frame(maxWidth: .infinity, minHeight: DS.Size.primaryButton)
-            .background(DS.Palette.surfaceRaised, in: .rect(cornerRadius: DS.Radius.control + 2))
+            .background(DS.Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: DS.Radius.control + 2, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .animation(DS.Motion.quick, value: configuration.isPressed)
@@ -39,7 +39,7 @@ struct PressableStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .contentShape(.rect)
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.75 : 1)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(DS.Motion.quick, value: configuration.isPressed)
@@ -67,7 +67,7 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DS.Palette.surface, in: .rect(cornerRadius: DS.Radius.card))
+            .background(DS.Palette.surface, in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 }
 
@@ -81,7 +81,7 @@ struct CategoryBadge: View {
             .font(.system(size: size * 0.44, weight: .semibold))
             .foregroundStyle(category.color)
             .frame(width: size, height: size)
-            .background(category.color.opacity(0.14), in: .circle)
+            .background(category.color.opacity(0.14), in: Circle())
             .accessibilityHidden(true)
     }
 }
@@ -117,7 +117,7 @@ struct LogoMark: View {
 
 /// 顶部提示条
 struct ToastView: View {
-    @Environment(AppModel.self) private var model
+    @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -127,7 +127,7 @@ struct ToastView: View {
                 .foregroundStyle(.primary)
                 .padding(.horizontal, DS.Space.m)
                 .padding(.vertical, DS.Space.s)
-                .background(DS.Palette.surface, in: .capsule)
+                .background(DS.Palette.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(DS.Palette.hairline) }
                 .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
                 .padding(.top, DS.Space.xs)

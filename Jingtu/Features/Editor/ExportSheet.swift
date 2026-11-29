@@ -3,7 +3,7 @@ import SwiftUI
 /// 导出：保存到相册 / 系统分享。按原分辨率重新渲染，打码合进像素，元数据全部去掉。
 struct ExportSheet: View {
     let documents: [ImageDocument]
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: Phase = .idle
@@ -21,7 +21,6 @@ struct ExportSheet: View {
     }
 
     var body: some View {
-        @Bindable var settings = settings
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.Space.m) {
@@ -33,7 +32,7 @@ struct ExportSheet: View {
                             .foregroundStyle(DS.Palette.accentInk)
                             .padding(DS.Space.s)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(DS.Palette.accentSoft, in: .rect(cornerRadius: DS.Radius.control))
+                            .background(DS.Palette.accentSoft, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
                     }
 
                     VStack(alignment: .leading, spacing: DS.Space.s) {
@@ -114,8 +113,8 @@ struct ExportSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("完成") { dismiss() } }
             }
-            .sensoryFeedback(.success, trigger: successTick)
-            .sensoryFeedback(.error, trigger: errorTick)
+            .haptic(.success, trigger: successTick)
+            .haptic(.error, trigger: errorTick)
             .sheet(item: $shareItems, onDismiss: ImageExportService.clearShareDirectory) { items in
                 ActivityView(items: items.urls)
                     .presentationDetents([.medium, .large])
@@ -195,10 +194,10 @@ struct ExportPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: 150)
-                    .clipShape(.rect(cornerRadius: DS.Radius.inner))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                     .frame(maxWidth: .infinity)
                     .padding(DS.Space.s)
-                    .background(DS.Palette.canvas, in: .rect(cornerRadius: DS.Radius.card))
+                    .background(DS.Palette.canvas, in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                     .accessibilityLabel("打码后的预览，共遮挡 \(doc.enabledCount) 处")
             } else {
                 ScrollView(.horizontal) {
@@ -208,7 +207,7 @@ struct ExportPreview: View {
                                 .resizable()
                                 .scaledToFill()
                                 .frame(width: 96, height: 128)
-                                .clipShape(.rect(cornerRadius: DS.Radius.control))
+                                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
                         }
                     }
                 }
@@ -221,7 +220,7 @@ struct ExportPreview: View {
                     .foregroundStyle(.white, DS.Palette.success)
                     .padding(DS.Space.s)
                     .transition(.scale.combined(with: .opacity))
-                    .symbolEffect(.bounce, value: saved)
+                    .bounceEffectCompat(value: saved)
             }
         }
     }

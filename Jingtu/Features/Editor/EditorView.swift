@@ -3,11 +3,11 @@ import SwiftUI
 /// 图片编辑器：上面是尽量大的画布，下面是一块面板(识别进度 → 结果摘要 + 一键打码 → 工具栏)。
 /// 面板在画布下方而不是盖在上面，任何时候都不会挡住图片。
 struct EditorView: View {
-    let document: ImageDocument
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @ObservedObject var document: ImageDocument
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var state = EditorState()
+    @StateObject private var state = EditorState()
     @State private var showList = false
     @State private var showEffects = false
     @State private var showExport = false
@@ -52,20 +52,20 @@ struct EditorView: View {
         .sheet(isPresented: $showList) {
             DetectionListView(document: document, state: state)
                 .presentationDetents([.medium, .large])
-                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-                .presentationBackground(DS.Palette.background)
-                .presentationCornerRadius(DS.Radius.card + 6)
+                .presentationInteractionCompat()
+                .presentationBackgroundCompat(DS.Palette.background)
+                .presentationCornerRadiusCompat(DS.Radius.card + 6)
         }
         .sheet(isPresented: $showEffects) {
             EffectPanel(document: document, targetIDs: effectTargets)
-                .presentationBackground(DS.Palette.surface)
-                .presentationCornerRadius(DS.Radius.card + 6)
+                .presentationBackgroundCompat(DS.Palette.surface)
+                .presentationCornerRadiusCompat(DS.Radius.card + 6)
         }
         .sheet(isPresented: $showExport) {
             ExportSheet(documents: [document])
                 .presentationDetents([.medium, .large])
-                .presentationBackground(DS.Palette.surface)
-                .presentationCornerRadius(DS.Radius.card + 6)
+                .presentationBackgroundCompat(DS.Palette.surface)
+                .presentationCornerRadiusCompat(DS.Radius.card + 6)
         }
         .confirmationDialog("清空所有打码？", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("清空", role: .destructive, action: clearAll)
@@ -81,10 +81,10 @@ struct EditorView: View {
                 Button("删除区域", role: .destructive) { delete(id) }
             }
         }
-        .sensoryFeedback(.success, trigger: autoTick)
-        .sensoryFeedback(.success, trigger: copyTick)
-        .sensoryFeedback(.selection, trigger: toolTick)
-        .onChange(of: state.tool) { toolTick += 1 }
+        .haptic(.success, trigger: autoTick)
+        .haptic(.success, trigger: copyTick)
+        .haptic(.selection, trigger: toolTick)
+        .onChangeCompat(of: state.tool) { _ in toolTick += 1 }
         .task {
             if document.scanState == .idle { await document.scan(settings: settings) }
             #if DEBUG
@@ -218,8 +218,8 @@ struct EditorView: View {
 
 /// 画布顶部的状态小标签：识别进度 / 正在看原图 / 当前工具的用法
 struct CanvasStatusChip: View {
-    let document: ImageDocument
-    let state: EditorState
+    @ObservedObject var document: ImageDocument
+    @ObservedObject var state: EditorState
     @State private var showHint = false
 
     var body: some View {
@@ -256,7 +256,7 @@ struct CanvasStatusChip: View {
             .font(.footnote.weight(.medium))
             .padding(.horizontal, DS.Space.s)
             .padding(.vertical, DS.Space.xs)
-            .background(.regularMaterial, in: .capsule)
+            .background(.regularMaterial, in: Capsule())
             .transition(.opacity.combined(with: .scale(scale: 0.92)))
     }
 }

@@ -1,4 +1,4 @@
-import Observation
+import Combine
 import SwiftUI
 
 enum EditorTool: String, CaseIterable, Identifiable {
@@ -32,15 +32,14 @@ enum EditorTool: String, CaseIterable, Identifiable {
 }
 
 /// 编辑器界面状态(和图片数据分开：切换工具、选中、对比不进撤销记录)
-@Observable
-final class EditorState {
-    var tool: EditorTool = .select
-    var selectedID: UUID?
-    var showOriginal = false
+final class EditorState: ObservableObject {
+    @Published var tool: EditorTool = .select
+    @Published var selectedID: UUID?
+    @Published var showOriginal = false
     /// 画笔粗细(屏幕点)
-    var brushWidth: CGFloat = 24
+    @Published var brushWidth: CGFloat = 24
     /// 让画布把某个区域放大到屏幕中间
-    var focusRequest: (id: UUID, tick: Int)?
+    @Published var focusRequest: (id: UUID, tick: Int)?
     private var focusTick = 0
 
     func focus(_ id: UUID) {

@@ -1,5 +1,5 @@
 import Foundation
-import Observation
+import Combine
 
 /// 扫描时传给后台识别引擎的设置快照
 nonisolated struct ScanOptions: Sendable {
@@ -17,18 +17,17 @@ nonisolated enum ExportFormat: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// 用户设置，存在 UserDefaults。只存开关和偏好，不存任何图片或识别出的文字。
-@Observable
-final class AppSettings {
+final class AppSettings: ObservableObject {
     static let shared = AppSettings()
 
-    var enabledCategories: Set<SensitiveCategory> { didSet { save() } }
-    var customKeywords: [String] { didSet { save() } }
-    var textStyle: RedactionStyle { didSet { save() } }
-    var faceStyle: RedactionStyle { didSet { save() } }
-    var exportFormat: ExportFormat { didSet { save() } }
-    var jpegQuality: Double { didSet { save() } }
+    @Published var enabledCategories: Set<SensitiveCategory> { didSet { save() } }
+    @Published var customKeywords: [String] { didSet { save() } }
+    @Published var textStyle: RedactionStyle { didSet { save() } }
+    @Published var faceStyle: RedactionStyle { didSet { save() } }
+    @Published var exportFormat: ExportFormat { didSet { save() } }
+    @Published var jpegQuality: Double { didSet { save() } }
     /// 一键打码时是否连「待确认」一起勾上
-    var includeReviewInAuto: Bool { didSet { save() } }
+    @Published var includeReviewInAuto: Bool { didSet { save() } }
 
     private let defaults: UserDefaults
 

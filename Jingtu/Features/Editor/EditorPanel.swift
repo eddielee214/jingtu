@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 编辑器底部面板
 struct EditorPanel: View {
-    let document: ImageDocument
-    let state: EditorState
+    @ObservedObject var document: ImageDocument
+    @ObservedObject var state: EditorState
     let onAuto: () -> Void
     let onList: () -> Void
     let onExport: () -> Void
@@ -138,7 +138,7 @@ struct ShimmerBar: View {
                         withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: false)) { phase = true }
                     }
             }
-            .clipShape(.capsule)
+            .clipShape(Capsule())
         }
     }
 }
@@ -165,7 +165,7 @@ struct ScanFailedView: View {
 // MARK: - 结果摘要 + 一键打码
 
 struct ResultSummary: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
     var isCopying = false
     let onAuto: () -> Void
     let onList: () -> Void
@@ -274,22 +274,22 @@ struct CategoryChips: View {
                     .font(.footnote.weight(.medium))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(DS.Palette.surfaceRaised, in: .capsule)
+                    .background(DS.Palette.surfaceRaised, in: Capsule())
                     .accessibilityElement(children: .combine)
                 }
             }
         }
         .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        .scrollClipDisabledCompat()
     }
 }
 
 // MARK: - 选中区域
 
 struct SelectionBar: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
     let region: RedactionRegion
-    let state: EditorState
+    @ObservedObject var state: EditorState
     let onEffects: () -> Void
 
     var body: some View {
@@ -302,7 +302,7 @@ struct SelectionBar: View {
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(DS.Palette.accentInk)
                         .frame(width: 36, height: 36)
-                        .background(DS.Palette.accentSoft, in: .circle)
+                        .background(DS.Palette.accentSoft, in: Circle())
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
@@ -361,7 +361,7 @@ struct ReviewTag: View {
             .foregroundStyle(DS.Palette.accentInk)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(DS.Palette.accentSoft, in: .capsule)
+            .background(DS.Palette.accentSoft, in: Capsule())
     }
 }
 
@@ -377,7 +377,7 @@ struct CompactLabelStyle: LabelStyle {
 }
 
 struct BrushWidthRow: View {
-    @Bindable var state: EditorState
+    @ObservedObject var state: EditorState
 
     var body: some View {
         HStack(spacing: DS.Space.s) {

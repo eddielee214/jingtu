@@ -1,4 +1,4 @@
-import Observation
+import Combine
 import SwiftUI
 
 /// CGImage 在后台渲染和主线程之间传递用(CGImage 本身不可变，可以安全共享)
@@ -8,8 +8,7 @@ nonisolated struct ImageBox: @unchecked Sendable {
 
 /// 一张正在处理的图片：原始数据、预览图、识别结果、打码区域、撤销记录。
 /// 原始数据只在内存里，关掉这张图就没了，不留历史副本。
-@Observable
-final class ImageDocument: Identifiable {
+final class ImageDocument: ObservableObject, Identifiable {
     enum ScanState: Equatable {
         case idle
         case scanning(ScanStage)
@@ -21,20 +20,20 @@ final class ImageDocument: Identifiable {
     /// 原始文件数据(导出时按原分辨率重新解码)
     let data: Data
     let pixelSize: CGSize
-    private(set) var preview: UIImage?
-    private(set) var thumbnail: UIImage?
+    @Published private(set) var preview: UIImage?
+    @Published private(set) var thumbnail: UIImage?
     /// 叠加了打码效果的预览
-    private(set) var rendered: UIImage?
+    @Published private(set) var rendered: UIImage?
     /// 一键打码后等第一次渲染完成，再用淡入切换过去
-    private(set) var renderGeneration = 0
+    @Published private(set) var renderGeneration = 0
 
-    private(set) var scanState: ScanState = .idle
-    private(set) var regions: [RedactionRegion] = []
-    private(set) var hasAutoRedacted = false
-    private(set) var scanDuration: Duration?
+    @Published private(set) var scanState: ScanState = .idle
+    @Published private(set) var regions: [RedactionRegion] = []
+    @Published private(set) var hasAutoRedacted = false
+    @Published private(set) var scanDuration: Duration?
 
-    private var undoStack: [[RedactionRegion]] = []
-    private var redoStack: [[RedactionRegion]] = []
+    @Published private var undoStack: [[RedactionRegion]] = []
+    @Published private var redoStack: [[RedactionRegion]] = []
     private var pendingSnapshot: [RedactionRegion]?
     private var previewCG: ImageBox?
     private var renderTask: Task<Void, Never>?

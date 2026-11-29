@@ -3,8 +3,8 @@ import SwiftUI
 /// 识别结果列表：待确认的排最前面，其余按类别分组。点一行 = 在画布上放大定位；开关 = 打不打码。
 /// 半屏显示，画布在上面还能看见、还能操作。
 struct DetectionListView: View {
-    let document: ImageDocument
-    let state: EditorState
+    @ObservedObject var document: ImageDocument
+    @ObservedObject var state: EditorState
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -39,7 +39,7 @@ struct DetectionListView: View {
             .background(DS.Palette.background)
             .overlay {
                 if document.regions.isEmpty {
-                    ContentUnavailableView("没有识别到敏感信息", systemImage: "checkmark.shield",
+                    EmptyState("没有识别到敏感信息", systemImage: "checkmark.shield",
                                            description: Text("可以关掉这里，用框选或画笔手动遮挡。"))
                 }
             }
@@ -77,7 +77,7 @@ struct DetectionListView: View {
 }
 
 struct DetectionRow: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
     let region: RedactionRegion
     let onLocate: () -> Void
 
@@ -91,7 +91,7 @@ struct DetectionRow: View {
                         Image(systemName: "hand.draw")
                             .foregroundStyle(DS.Palette.accentInk)
                             .frame(width: 32, height: 32)
-                            .background(DS.Palette.accentSoft, in: .circle)
+                            .background(DS.Palette.accentSoft, in: Circle())
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
@@ -112,7 +112,7 @@ struct DetectionRow: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .contentShape(.rect)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint("在图片上定位")

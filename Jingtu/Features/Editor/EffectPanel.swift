@@ -2,9 +2,9 @@ import SwiftUI
 
 /// 打码效果面板：纯色 / 马赛克 / 模糊、强度、遮挡颜色。改动实时显示在画布上，关掉面板时合成一步撤销。
 struct EffectPanel: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
     let targetIDs: Set<UUID>
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
     @State private var style = RedactionStyle.solidBlack
     @State private var customColor = Color.black
@@ -75,19 +75,20 @@ struct EffectPanel: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .sensoryFeedback(.success, trigger: tick)
-            .sensoryFeedback(.selection, trigger: style.effect)
+            .haptic(.success, trigger: tick)
+            .haptic(.selection, trigger: style.effect)
         }
         .presentationDetents([style.effect == .solid ? .height(330) : .height(420)])
         .onAppear(perform: load)
-        .onChange(of: style) { _, new in
+        .onChangeCompat(of: style) { new in
             guard let initial, new != initial else { return }
             document.updateInteractiveStyle(new, for: targetIDs)
         }
-        .onChange(of: customColor) { _, new in
-            let c = new.resolve(in: EnvironmentValues())
-            let hex = (UInt32(max(0, min(1, c.red)) * 255) << 16) | (UInt32(max(0, min(1, c.green)) * 255) << 8)
-                | UInt32(max(0, min(1, c.blue)) * 255)
+        .onChangeCompat(of: customColor) { new in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(new).getRed(&r, green: &g, blue: &b, alpha: &a)
+            let hex = (UInt32(max(0, min(1, r)) * 255) << 16) | (UInt32(max(0, min(1, g)) * 255) << 8)
+                | UInt32(max(0, min(1, b)) * 255)
             style.color = hex
         }
         .onDisappear { document.endInteractiveChange() }
@@ -119,13 +120,13 @@ struct EffectTile: View {
                 EffectPreview(effect: effect)
                     .frame(height: 54)
                     .frame(maxWidth: .infinity)
-                    .clipShape(.rect(cornerRadius: 10))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 Text(effect.title)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.primary)
             }
             .padding(DS.Space.xs)
-            .background(isSelected ? DS.Palette.accentSoft : DS.Palette.surfaceRaised, in: .rect(cornerRadius: DS.Radius.inner))
+            .background(isSelected ? DS.Palette.accentSoft : DS.Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: DS.Radius.inner)
                     .strokeBorder(isSelected ? DS.Palette.accent : .clear, lineWidth: 2)
@@ -212,6 +213,6 @@ struct WarningNote: View {
         .foregroundStyle(.secondary)
         .padding(DS.Space.s)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(highRisk ? DS.Palette.danger.opacity(0.08) : DS.Palette.accentSoft, in: .rect(cornerRadius: DS.Radius.control))
+        .background(highRisk ? DS.Palette.danger.opacity(0.08) : DS.Palette.accentSoft, in: RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
     }
 }

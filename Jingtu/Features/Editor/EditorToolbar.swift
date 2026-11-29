@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 编辑器工具栏：左边三个工具(滑块式选中)，右边效果 / 撤销 / 重做 / 更多
 struct EditorToolbar: View {
-    let document: ImageDocument
-    @Bindable var state: EditorState
+    @ObservedObject var document: ImageDocument
+    @ObservedObject var state: EditorState
     let onEffects: () -> Void
     let onClear: () -> Void
     let onRescan: () -> Void
@@ -35,7 +35,7 @@ struct EditorToolbar: View {
                 }
             }
             .padding(3)
-            .background(DS.Palette.surfaceRaised, in: .rect(cornerRadius: 13))
+            .background(DS.Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
 
             Spacer(minLength: DS.Space.xs)
 
@@ -58,12 +58,12 @@ struct EditorToolbar: View {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 17, weight: .semibold))
                     .frame(width: DS.Size.minTap, height: DS.Size.minTap)
-                    .contentShape(.rect)
+                    .contentShape(Rectangle())
             }
             .accessibilityLabel("更多")
             .foregroundStyle(.primary)
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: document.canUndo)
+        .haptic(.impact(weight: .light), trigger: document.canUndo)
     }
 
     private func undo() {
@@ -92,7 +92,7 @@ struct ToolIconButton: View {
             .labelStyle(.iconOnly)
             .font(.system(size: 17, weight: .medium))
             .frame(width: DS.Size.minTap, height: DS.Size.minTap)
-            .contentShape(.rect)
+            .contentShape(Rectangle())
             .foregroundStyle(isEnabled ? Color.primary : Color.secondary.opacity(0.5))
             .buttonStyle(.pressable)
     }

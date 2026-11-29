@@ -38,9 +38,10 @@ enum DS {
     }
 
     enum Motion {
-        static let quick = Animation.snappy(duration: 0.25)
-        static let standard = Animation.smooth(duration: 0.35)
-        static let gentle = Animation.spring(duration: 0.5, bounce: 0.18)
+        // 用 response / dampingFraction 写弹簧(iOS 16 也有)，手感对应 iOS 17 的 snappy / smooth / 轻弹
+        static let quick = Animation.spring(response: 0.25, dampingFraction: 0.86)
+        static let standard = Animation.spring(response: 0.35, dampingFraction: 1)
+        static let gentle = Animation.spring(response: 0.5, dampingFraction: 0.82)
     }
 
     enum Palette {

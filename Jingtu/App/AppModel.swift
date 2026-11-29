@@ -1,4 +1,4 @@
-import Observation
+import Combine
 import SwiftUI
 
 enum Route: Hashable {
@@ -7,15 +7,15 @@ enum Route: Hashable {
 }
 
 /// 本次打开 App 期间的图片和导航。不做持久化：关掉 App 就什么都不留。
-@Observable
-final class AppModel {
-    var documents: [ImageDocument] = []
-    var path: [Route] = []
-    var toast: Toast?
+final class AppModel: ObservableObject {
+    @Published var documents: [ImageDocument] = []
+    @Published var path: [Route] = []
+    @Published var toast: Toast?
     /// 首页导入按钮的转场来源
     var importSourceID = "import"
 
     private var scanQueue: [ImageDocument] = []
+    private var childObservers: [AnyCancellable] = []
     private var isDraining = false
     let settings = AppSettings.shared
 
@@ -28,6 +28,9 @@ final class AppModel {
         if bad > 0 { show(.init(message: "有 \(bad) 张图片读取失败", style: .warning)) }
         guard !docs.isEmpty else { return }
         documents = docs
+        childObservers = docs.map { doc in
+            doc.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        }
         scanQueue = docs
         path = docs.count == 1 ? [.editor(docs[0].id)] : [.batch]
         Task { await drainScanQueue() }

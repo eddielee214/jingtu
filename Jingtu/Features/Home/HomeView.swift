@@ -4,7 +4,7 @@ import SwiftUI
 /// 首页：品牌 + 一个醒目的「选择照片」入口 + 相机 / 文件 / 粘贴 + 隐私说明。不做功能仪表盘。
 struct HomeView: View {
     let transition: Namespace.ID
-    @Environment(AppModel.self) private var model
+    @EnvironmentObject private var model: AppModel
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showPicker = false
     @State private var showCamera = false
@@ -36,7 +36,7 @@ struct HomeView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 20,
                       matching: .images, preferredItemEncoding: .current)
-        .onChange(of: pickerItems) { _, items in loadPicked(items) }
+        .onChangeCompat(of: pickerItems) { items in loadPicked(items) }
         .fullScreenCover(isPresented: $showCamera) {
             CameraPicker { image in
                 if let data = ImagePickerService.data(from: image) { model.importImages([data]) }
@@ -48,9 +48,9 @@ struct HomeView: View {
             importFiles(result)
         }
         .sheet(isPresented: $showSettings) {
-            PrivacySettingsView().presentationBackground(DS.Palette.background)
+            PrivacySettingsView().presentationBackgroundCompat(DS.Palette.background)
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: importTick)
+        .haptic(.impact(weight: .light), trigger: importTick)
         #if DEBUG
         .task { if DebugLaunch.settings { showSettings = true } }
         #endif
@@ -127,7 +127,7 @@ struct ImportCard: View {
             RedactionIllustration()
                 .frame(height: 128)
                 .frame(maxWidth: .infinity)
-                .background(DS.Palette.surfaceRaised, in: .rect(cornerRadius: DS.Radius.inner))
+                .background(DS.Palette.surfaceRaised, in: RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                 .accessibilityHidden(true)
             Button(action: action) {
                 HStack(spacing: DS.Space.xs) {
@@ -146,7 +146,7 @@ struct ImportCard: View {
                 .foregroundStyle(.secondary)
         }
         .padding(DS.Space.m)
-        .background(DS.Palette.surface, in: .rect(cornerRadius: DS.Radius.card))
+        .background(DS.Palette.surface, in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 }
 
@@ -170,7 +170,7 @@ struct RedactionIllustration: View {
                 covered = true
             } else {
                 try? await Task.sleep(for: .milliseconds(350))
-                withAnimation(.smooth(duration: 0.7)) { covered = true }
+                withAnimation(.spring(response: 0.7, dampingFraction: 1)) { covered = true }
             }
         }
     }
@@ -223,7 +223,7 @@ struct QuickActionTile: View {
                     .foregroundStyle(.primary)
             }
             .frame(maxWidth: .infinity, minHeight: 76)
-            .background(DS.Palette.surface, in: .rect(cornerRadius: DS.Radius.inner + 4))
+            .background(DS.Palette.surface, in: RoundedRectangle(cornerRadius: DS.Radius.inner + 4, style: .continuous))
         }
         .buttonStyle(.pressable)
     }

@@ -2,8 +2,8 @@ import SwiftUI
 
 /// 多张图片：缩略图网格 + 每张的识别状态。可以逐张进编辑器，也可以全部一键打码后一起导出。
 struct BatchView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(AppSettings.self) private var settings
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var settings: AppSettings
     @State private var showExport = false
     @State private var autoTick = 0
 
@@ -40,13 +40,13 @@ struct BatchView: View {
         .sheet(isPresented: $showExport) {
             ExportSheet(documents: model.documents)
                 .presentationDetents([.medium, .large])
-                .presentationBackground(DS.Palette.surface)
-                .presentationCornerRadius(DS.Radius.card + 6)
+                .presentationBackgroundCompat(DS.Palette.surface)
+                .presentationCornerRadiusCompat(DS.Radius.card + 6)
         }
-        .sensoryFeedback(.success, trigger: autoTick)
+        .haptic(.success, trigger: autoTick)
         .overlay {
             if model.documents.isEmpty {
-                ContentUnavailableView("没有图片", systemImage: "photo.on.rectangle", description: Text("返回首页重新选择。"))
+                EmptyState("没有图片", systemImage: "photo.on.rectangle", description: Text("返回首页重新选择。"))
             }
         }
     }
@@ -65,7 +65,7 @@ struct BatchView: View {
 }
 
 struct BatchCell: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -82,7 +82,7 @@ struct BatchCell: View {
                         DS.Palette.surfaceRaised
                     }
                 }
-                .clipShape(.rect(cornerRadius: DS.Radius.inner))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: DS.Radius.inner).strokeBorder(DS.Palette.hairline) }
                 .animation(DS.Motion.standard, value: document.thumbnail != nil)
             BatchStatusBadge(document: document)
@@ -94,7 +94,7 @@ struct BatchCell: View {
 }
 
 struct BatchStatusBadge: View {
-    let document: ImageDocument
+    @ObservedObject var document: ImageDocument
 
     var body: some View {
         HStack(spacing: 4) {
@@ -124,7 +124,7 @@ struct BatchStatusBadge: View {
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
-        .background(.regularMaterial, in: .capsule)
+        .background(.regularMaterial, in: Capsule())
     }
 }
 

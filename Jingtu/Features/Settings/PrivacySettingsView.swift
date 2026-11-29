@@ -2,14 +2,13 @@ import SwiftUI
 
 /// 设置：识别哪些内容、自定义关键词、默认效果、导出格式、隐私说明
 struct PrivacySettingsView: View {
-    @Environment(AppSettings.self) private var settings
-    @Environment(AppModel.self) private var model
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var newKeyword = ""
     @FocusState private var keywordFocused: Bool
 
     var body: some View {
-        @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section {

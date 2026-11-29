@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct JingtuApp: App {
-    @State private var model = AppModel()
+    @StateObject private var model = AppModel()
 
     init() {
         // 上次没清掉的分享临时文件和「用其他应用打开」的副本，启动时一律删掉
@@ -13,8 +13,8 @@ struct JingtuApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(model)
-                .environment(model.settings)
+                .environmentObject(model)
+                .environmentObject(model.settings)
                 .tint(DS.Palette.accentInk)
                 .onOpenURL { url in model.open(url: url) }
                 #if DEBUG
@@ -25,11 +25,10 @@ struct JingtuApp: App {
 }
 
 struct RootView: View {
-    @Environment(AppModel.self) private var model
+    @EnvironmentObject private var model: AppModel
     @Namespace private var transition
 
     var body: some View {
-        @Bindable var model = model
         NavigationStack(path: $model.path) {
             HomeView(transition: transition)
                 .navigationDestination(for: Route.self) { route in
@@ -42,7 +41,7 @@ struct RootView: View {
                             EditorView(document: doc)
                                 .zoomTransition(sourceID: model.importSourceID, in: transition)
                         } else {
-                            ContentUnavailableView("图片已关闭", systemImage: "photo")
+                            EmptyState("图片已关闭", systemImage: "photo")
                         }
                     }
                 }

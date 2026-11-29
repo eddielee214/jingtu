@@ -11,8 +11,8 @@ struct CanvasCallbacks {
 }
 
 struct CanvasView: UIViewRepresentable {
-    let document: ImageDocument
-    let state: EditorState
+    @ObservedObject var document: ImageDocument
+    @ObservedObject var state: EditorState
     let callbacks: CanvasCallbacks
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
