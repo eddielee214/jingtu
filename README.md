@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/eddielee214/jingtu/releases/latest"><img src="https://img.shields.io/github/v/release/eddielee214/jingtu?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本"></a>
-  <img src="https://img.shields.io/badge/iOS-17.6%2B-lightgrey" alt="需要 iOS 17.6 或更新">
+  <img src="https://img.shields.io/badge/iOS-16.0%2B-lightgrey" alt="需要 iOS 16.0 或更新">
 </p>
 
 <p align="center">
@@ -79,7 +79,11 @@
 
 ## 安装
 
-需要 iOS 17.6 或更新
+> [!IMPORTANT]
+> 这是 **ios16-support** 分支，最低支持 iOS 16.0，给巨魔商店(TrollStore)等停在 iOS 16 的设备用
+> iOS 17.6 及以上请用 main 分支和对应的正式版
+
+需要 iOS 16.0 或更新
 
 > [!NOTE]
 > [Releases](https://github.com/eddielee214/jingtu/releases/latest) 里的 ipa 没有签名，需要先用你自己的证书签名再安装，例如 Xcode、AltStore、Sideloadly
