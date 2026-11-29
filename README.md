@@ -79,7 +79,10 @@
 
 ## 安装
 
-需要 iOS 17.6 或更新
+Releases 里有两个 ipa，按系统选
+
+- iOS 17.6 及以上：`Jingtu-<版本>-iOS17-unsigned.ipa`
+- iOS 16(比如巨魔商店)：`Jingtu-<版本>-iOS16-unsigned.ipa`，代码在 [ios16-support](https://github.com/eddielee214/jingtu/tree/ios16-support) 分支
 
 > [!NOTE]
 > [Releases](https://github.com/eddielee214/jingtu/releases/latest) 里的 ipa 没有签名，需要先用你自己的证书签名再安装，例如 Xcode、AltStore、Sideloadly
