@@ -81,7 +81,7 @@
 
 Releases 里有两个 ipa，按系统选
 
-- iOS 17.6 及以上：`Jingtu-<版本>-iOS17-unsigned.ipa`
+- iOS 17.6 及以上：`Jingtu-<版本>-unsigned.ipa`
 - iOS 16(比如巨魔商店)：`Jingtu-<版本>-iOS16-unsigned.ipa`，代码在 [ios16-support](https://github.com/eddielee214/jingtu/tree/ios16-support) 分支
 
 > [!NOTE]
